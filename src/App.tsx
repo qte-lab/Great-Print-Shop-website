@@ -277,6 +277,7 @@ const serviceItems = [
 
 function App() {
   const [language, setLanguage] = useState<Language>(detectLanguage)
+  const [isMemorialMode, setIsMemorialMode] = useState(false)
   const [isPageEntering, setIsPageEntering] = useState(true)
   const [isLanguageChanging, setIsLanguageChanging] = useState(false)
   const [isContributionSheetVisible, setIsContributionSheetVisible] = useState(true)
@@ -297,6 +298,47 @@ function App() {
     whatsapp: 'https://wa.me/660616648336',
     wechat: 'weixin://',
   }[contactChannel]
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const loadSiteConfig = async () => {
+      try {
+        const response = await fetch(`${import.meta.env.BASE_URL}site-config.json`, {
+          cache: 'no-store',
+          signal: controller.signal,
+        })
+        if (!response.ok) {
+          throw new Error(`Site configuration request failed: ${response.status}`)
+        }
+
+        const config: unknown = await response.json()
+        if (
+          typeof config !== 'object' ||
+          config === null ||
+          !('memorialMode' in config) ||
+          typeof config.memorialMode !== 'boolean'
+        ) {
+          throw new Error('Site configuration must contain a boolean "memorialMode" value')
+        }
+        setIsMemorialMode(config.memorialMode)
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') return
+        console.error('Unable to load site configuration:', error)
+      }
+    }
+
+    void loadSiteConfig()
+    return () => controller.abort()
+  }, [])
+
+  useEffect(() => {
+    if (isMemorialMode) {
+      document.documentElement.dataset.memorialMode = 'true'
+    } else {
+      delete document.documentElement.dataset.memorialMode
+    }
+    return () => { delete document.documentElement.dataset.memorialMode }
+  }, [isMemorialMode])
 
   useEffect(() => {
     const pageTitle = `Great Print Shop | ${text.heroTitle}`
