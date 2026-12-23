@@ -134,6 +134,7 @@ html::-webkit-scrollbar-track, body::-webkit-scrollbar-track { background: var(-
 html::-webkit-scrollbar-thumb, body::-webkit-scrollbar-thumb { border: 2px solid var(--soft-paper); border-radius: 10px; background: var(--forest-text); }
 html::-webkit-scrollbar-thumb:hover, body::-webkit-scrollbar-thumb:hover { background: var(--forest); }
 body { margin: 0; min-width: 320px; background: var(--paper); line-height: 1.6; }
+html[data-memorial-mode="true"] { filter: grayscale(1); }
 body, button, input, select { font: inherit; }
 a { color: inherit; }
 button, select { color: inherit; }
